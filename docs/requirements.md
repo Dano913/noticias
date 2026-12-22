@@ -33,13 +33,14 @@
 | FR-005 | Persistencia local en localStorage y export vía sync | Must | Recarga conserva datos; sync sube estado | Implementado; test unitario/estático |
 | FR-006 | Sync cifrado Personal OS (pairing y versionado) | Must | Pairing, pull/merge/push con baseVersion | Implementado; tests de cifrado/API |
 | FR-007 | PWA offline instalable | Should | Manifest, service worker y precache | Implementado; test de assets/build |
-| FR-008 | Relación con Sight mediante enlace/consulta futura | Could | Enlaces salientes y campo de nota | Parcial: enlace manual; integración futura |
+| FR-008 | Relación con Sight mediante referencia macro | Should | Campo `sightRef` visible en la noticia | Implementado; test unitario |
+| FR-009 | Importar noticias desde RSS 2.0 o Atom | Should | Parser RSS/Atom (XML pegado o URL) con deduplicación y tag `rss` | Implementado; tests unitarios |
 
 ## 5. Non-functional requirements
 | ID | Category | Requirement | Verification method |
 |---|---|---|---|
 | NFR-001 | Maintainability | Sin dependencias externas; lógica pura separada de DOM | `npm run lint` (`node --check`) + `npm test` |
-| NFR-002 | Quality | Suite de tests y build estático reproducibles | `npm test` (15 tests (lógica de noticias, cifrado/API sync, assets/manifest/sw).) y `npm run build` |
+| NFR-002 | Quality | Suite de tests y build estático reproducibles | `npm test` (18 tests: lógica, RSS, cifrado/API sync, assets) y `npm run build` |
 | NFR-003 | Security | Secretos/token/frase solo en `sessionStorage`; payload cifrado AES-GCM en cliente | Tests de cifrado/API + revisión de código |
 | NFR-004 | Usability | Interfaz responsive, tema oscuro coherente con el ecosistema | Build/inspección estática; validación manual pendiente |
 | NFR-005 | Reliability | Persistencia local resistente a JSON corrupto; merge determinista en sync | Tests unitarios de `normalizeState`/`mergeStates` |
@@ -67,7 +68,7 @@
 | ID | Question | Impact | Status |
 |---|---|---|---|
 | Q-001 | ¿Qué fuentes/ingesta automática o integración con Sight se priorizan? | Medio | Open |
-| Q-002 | ¿Publicar en GitHub Pages con remoto nuevo? | Bajo | Pendiente aprobación |
+| Q-002 | ¿Publicar en GitHub Pages con remoto nuevo? | Bajo | Resuelto: remoto `Dano913/noticias` y gh-pages |
 
 ## 11. Change history
 | Version | Date | Change | Approved by |

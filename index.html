@@ -44,6 +44,10 @@
           <label for="tags">Etiquetas</label>
           <input id="tags" maxlength="200" placeholder="macro, tipos, eeuu" />
         </div>
+        <div class="field">
+          <label for="sightRef">Referencia Sight</label>
+          <input id="sightRef" maxlength="80" placeholder="GDP/US, INFLATION/EU…" />
+        </div>
         <div class="field" style="flex-basis:100%">
           <label for="summary">Resumen / nota</label>
           <textarea id="summary" maxlength="2000" placeholder="Clave para tu análisis macro…"></textarea>
@@ -53,6 +57,28 @@
           <span id="formError" class="error" role="alert"></span>
         </div>
       </form>
+    </section>
+
+    <section class="card">
+      <h2>Importar RSS / Atom</h2>
+      <p class="muted">Descarga un feed por URL (si el navegador/CORS lo permite) o pega su XML.</p>
+      <div class="row" style="margin-top:8px">
+        <div class="field" style="flex:2;min-width:220px">
+          <label for="feedUrl">URL del feed</label>
+          <input id="feedUrl" placeholder="https://…/rss.xml" />
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <button id="feedFetchBtn" type="button">Importar URL</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:8px">
+        <label for="feedXml">XML del feed</label>
+        <textarea id="feedXml" placeholder="Pega aquí el XML RSS/Atom…"></textarea>
+      </div>
+      <div class="actions" style="margin-top:8px">
+        <button id="feedImportBtn" type="button">Importar XML pegado</button>
+      </div>
+      <p id="feedStatus" class="ok" role="status"></p>
     </section>
 
     <section class="card">

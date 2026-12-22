@@ -3,7 +3,9 @@ import {
   deleteItem,
   filterItems,
   getStats,
+  importFeedItems,
   mergeStates,
+  parseFeed,
   normalizeState,
   toggleRead,
   todayYMD,
@@ -117,6 +119,13 @@ function renderList() {
       span.textContent = metaParts.join(' · ');
       meta.append(span);
     }
+    if (item.sightRef) {
+      const sightEl = document.createElement('span');
+      sightEl.className = 'tag';
+      sightEl.title = 'Referencia para relacionar con Sight';
+      sightEl.textContent = `Sight: ${item.sightRef}`;
+      meta.append(sightEl);
+    }
     for (const tag of item.tags) {
       const tagEl = document.createElement('span');
       tagEl.className = 'tag';
@@ -180,6 +189,7 @@ function setupForm() {
         url: document.getElementById('url').value,
         date: document.getElementById('date').value,
         tags: document.getElementById('tags').value,
+        sightRef: document.getElementById('sightRef').value,
         summary: document.getElementById('summary').value,
       });
       saveState();
@@ -208,6 +218,47 @@ function setupFilters() {
   document.getElementById('unreadOnly').addEventListener('change', (e) => {
     ui.unreadOnly = e.target.checked;
     renderList();
+  });
+}
+
+function importXml(xmlText) {
+  const statusEl = document.getElementById('feedStatus');
+  try {
+    const feed = parseFeed(xmlText);
+    const result = importFeedItems(state, feed);
+    state = result.state;
+    saveState();
+    render();
+    statusEl.className = 'ok';
+    statusEl.textContent = `Feed "${feed.source || 'RSS'}": ${result.added} nuevas, ${result.skipped} omitidas.`;
+  } catch (err) {
+    statusEl.className = 'error';
+    statusEl.textContent = err instanceof Error ? err.message : 'No se pudo importar el feed.';
+  }
+}
+
+function setupFeedImport() {
+  document.getElementById('feedImportBtn').addEventListener('click', () => {
+    importXml(document.getElementById('feedXml').value);
+  });
+  document.getElementById('feedFetchBtn').addEventListener('click', async () => {
+    const url = document.getElementById('feedUrl').value.trim();
+    const statusEl = document.getElementById('feedStatus');
+    if (!url) {
+      statusEl.className = 'error';
+      statusEl.textContent = 'Introduce la URL del feed.';
+      return;
+    }
+    statusEl.className = 'ok';
+    statusEl.textContent = 'Descargando feed…';
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      importXml(await res.text());
+    } catch {
+      statusEl.className = 'error';
+      statusEl.textContent = 'No se pudo descargar (bloqueo CORS o red). Pega el XML abajo y pulsa "Importar XML pegado".';
+    }
   });
 }
 
@@ -277,6 +328,7 @@ function setupSync() {
 
 setupForm();
 setupFilters();
+setupFeedImport();
 setupSync();
 render();
 

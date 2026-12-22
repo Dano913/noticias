@@ -7,8 +7,10 @@ import {
   filterItems,
   getStats,
   isValidYMD,
+  importFeedItems,
   mergeStates,
   normalizeState,
+  parseFeed,
   normalizeTags,
   normalizeUrl,
   toggleRead,
@@ -99,4 +101,54 @@ test('getStats y mergeStates combinan estados', () => {
   assert.equal(merged.items.length, 3);
   const mergedA = merged.items.find((x) => x.id === 'a');
   assert.equal(mergedA.title, 'A remota');
+});
+
+test('sightRef se normaliza y conserva al actualizar', () => {
+  let s = addItem(emptyState(), { title: 'PIB EE.UU.', sightRef: ' GDP/US ' }, { nowMs: NOW, id: 'n1' });
+  assert.equal(s.items[0].sightRef, 'GDP/US');
+  s = updateItem(s, 'n1', { sightRef: 'INFLATION/US' }, NOW + 1);
+  assert.equal(s.items[0].sightRef, 'INFLATION/US');
+});
+
+test('parseFeed lee RSS 2.0 y Atom, limpia HTML y fechas', () => {
+  const rss = `<?xml version="1.0"?><rss><channel><title>BCE Noticias</title>
+    <item><title><![CDATA[Tipos al 2%]]></title><link>https://ecb.europa.eu/a</link>
+    <pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Decisión del BCE&lt;/p&gt;</description></item>
+    <item><title>Sin enlace</title><description>Solo texto</description></item>
+  </channel></rss>`;
+  const feed = parseFeed(rss);
+  assert.equal(feed.source, 'BCE Noticias');
+  assert.equal(feed.items.length, 2);
+  assert.equal(feed.items[0].title, 'Tipos al 2%');
+  assert.equal(feed.items[0].url, 'https://ecb.europa.eu/a');
+  assert.equal(feed.items[0].date, '2026-12-21');
+  assert.equal(feed.items[0].summary, 'Decisión del BCE');
+  assert.equal(feed.items[1].url, '');
+
+  const atom = `<feed><title>Eurostat</title><entry><title>Inflación UE</title><link href="https://ec.europa.eu/x"/><updated>2026-12-20T09:00:00Z</updated><summary>Baja al 2,1%</summary></entry></feed>`;
+  const parsedAtom = parseFeed(atom);
+  assert.equal(parsedAtom.source, 'Eurostat');
+  assert.equal(parsedAtom.items[0].url, 'https://ec.europa.eu/x');
+  assert.equal(parsedAtom.items[0].date, '2026-12-20');
+  assert.throws(() => parseFeed(''), /vacío/);
+  assert.throws(() => parseFeed('<rss><channel></channel></rss>'), /entradas/);
+});
+
+test('importFeedItems deduplica por URL y título/fecha y añade tag rss', () => {
+  let s = addItem(emptyState(), { title: 'Existente', url: 'https://example.com/1' }, { nowMs: NOW, id: 'x' });
+  const feed = {
+    source: 'Feed',
+    items: [
+      { title: 'Repetida URL', url: 'https://example.com/1', date: '2026-12-22', summary: '' },
+      { title: 'Nueva', url: 'https://example.com/2', date: '2026-12-22', summary: 'ok' },
+      { title: 'Nueva', url: 'https://example.com/2', date: '2026-12-22', summary: 'dup' },
+    ],
+  };
+  const res = importFeedItems(s, feed, { nowMs: NOW, idPrefix: 'test' });
+  assert.equal(res.added, 1);
+  assert.equal(res.skipped, 2);
+  assert.equal(res.state.items.length, 2);
+  const n = res.state.items.find((i) => i.title === 'Nueva');
+  assert.equal(n.source, 'Feed');
+  assert.deepEqual(n.tags, ['rss']);
 });

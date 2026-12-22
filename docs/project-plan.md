@@ -11,7 +11,7 @@
 - [x] Sync Personal OS con pairing de un solo uso, AES-GCM y conflictos.
 - [x] Docs mínimas, gates (`test`, `lint`, `build`) y `pos project verify noticias` PASS.
 - [ ] Publicar en GitHub Pages (requiere crear remoto y aprobación de despliegue).
-- [ ] Ingesta automática RSS/API y relación estructurada con Sight (futuro).
+- [x] Parser RSS/Atom (XML pegado/URL) con deduplicación y referencia `sightRef`.
 
 
 ## 2. Risks and constraints

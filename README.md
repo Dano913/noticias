@@ -5,6 +5,7 @@ Bandeja personal de noticias y acontecimientos macroeconómicos para Personal OS
 ## Características (MVP)
 - PWA estática offline (manifest + service worker) con interfaz responsive en tema oscuro.
 - Lógica pura testable y persistencia local en `localStorage`.
+- Importación de noticias desde RSS/Atom (XML pegado o URL si CORS lo permite) y referencia para relacionar con Sight.
 - Sincronización cifrada con el servicio Personal OS (pairing de un solo uso + API versionada + AES-GCM).
 
 ## Desarrollo y verificación

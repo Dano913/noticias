@@ -57,6 +57,7 @@ export function normalizeItem(raw) {
     url: normalizeUrl(raw.url),
     date: isValidYMD(raw.date) ? raw.date : '',
     summary: String(raw.summary ?? '').trim().slice(0, 2000),
+    sightRef: String(raw.sightRef ?? '').trim().slice(0, 80),
     tags: normalizeTags(raw.tags),
     read: Boolean(raw.read),
     createdAt: Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : 0,
@@ -100,6 +101,7 @@ export function addItem(state, input, opts = {}) {
     url: input.url,
     date: isValidYMD(input.date) ? input.date : todayYMD(nowMs),
     summary: input.summary,
+    sightRef: input.sightRef,
     tags: input.tags,
     read: Boolean(input.read),
     createdAt: nowMs,
@@ -123,6 +125,7 @@ export function updateItem(state, id, patch, nowMs = Date.now()) {
     title: nextTitle,
     date: patch.date !== undefined ? (isValidYMD(patch.date) ? patch.date : current.date) : current.date,
     tags: patch.tags !== undefined ? normalizeTags(patch.tags) : current.tags,
+    sightRef: patch.sightRef !== undefined ? String(patch.sightRef ?? '').trim().slice(0, 80) : current.sightRef,
     createdAt: current.createdAt,
     updatedAt: nowMs,
   });
@@ -201,4 +204,105 @@ export function mergeStates(local, remote) {
     updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0),
     items,
   };
+}
+
+function stripHtml(value) {
+  return String(value ?? '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function firstTag(block, names) {
+  for (const name of names) {
+    const re = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i');
+    const m = block.match(re);
+    if (m && m[1] && m[1].trim()) return m[1];
+  }
+  return '';
+}
+
+function extractLink(block) {
+  const rss = block.match(/<link(?:\s[^>]*)?>([\s\S]*?)<\/link>/i);
+  if (rss && rss[1] && stripHtml(rss[1])) return normalizeUrl(stripHtml(rss[1]));
+  const atom = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i);
+  if (atom && atom[1]) return normalizeUrl(atom[1]);
+  const guid = block.match(/<guid[^>]*>([\s\S]*?)<\/guid>/i);
+  if (guid && /^https?:\/\//i.test(stripHtml(guid[1]))) return normalizeUrl(stripHtml(guid[1]));
+  return '';
+}
+
+function toIsoDate(rawDate) {
+  const text = stripHtml(rawDate);
+  if (!text) return '';
+  const ts = Date.parse(text);
+  if (!Number.isFinite(ts)) return '';
+  const d = new Date(ts);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+export function parseFeed(xmlText) {
+  const xml = String(xmlText ?? '');
+  if (!xml.trim()) throw new Error('El feed está vacío.');
+  const isAtom = /<feed\b/i.test(xml);
+  const blockRe = isAtom ? /<entry\b[^>]*>([\s\S]*?)<\/entry>/gi : /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
+  const blocks = [];
+  let match;
+  while ((match = blockRe.exec(xml)) !== null) blocks.push(match[1]);
+  if (blocks.length === 0) throw new Error('No se encontraron entradas RSS/Atom en el XML.');
+  const channelBlock = xml.split(/<item\b|<entry\b/i)[0] || '';
+  const source = stripHtml(firstTag(channelBlock, ['title'])).slice(0, 120);
+  const items = [];
+  for (const block of blocks) {
+    const title = stripHtml(firstTag(block, ['title']));
+    if (!title) continue;
+    const rawSummary = firstTag(block, ['description', 'summary', 'content:encoded', 'content']);
+    const rawDate = firstTag(block, ['pubDate', 'published', 'updated', 'dc:date', 'date']);
+    items.push({
+      title: title.slice(0, 220),
+      url: extractLink(block),
+      date: toIsoDate(rawDate),
+      summary: stripHtml(rawSummary).slice(0, 1000),
+    });
+  }
+  if (items.length === 0) throw new Error('El feed no contiene entradas válidas.');
+  return { source, items };
+}
+
+export function importFeedItems(state, feed, opts = {}) {
+  const base = normalizeState(state);
+  const existingUrls = new Set(base.items.map((x) => x.url).filter(Boolean));
+  const existingKeys = new Set(base.items.map((x) => `${x.title}|${x.date}`));
+  const nowMs = opts.nowMs ?? Date.now();
+  const maxItems = Math.max(1, Math.min(50, Number(opts.maxItems) || 20));
+  let next = base;
+  let added = 0;
+  let skipped = 0;
+  for (const entry of feed.items.slice(0, maxItems)) {
+    const date = isValidYMD(entry.date) ? entry.date : todayYMD(nowMs);
+    const key = `${entry.title}|${date}`;
+    if ((entry.url && existingUrls.has(normalizeUrl(entry.url))) || existingKeys.has(key)) {
+      skipped++;
+      continue;
+    }
+    const itemId = `${opts.idPrefix || 'rss'}_${nowMs.toString(36)}_${added}`;
+    next = addItem(next, {
+      title: entry.title,
+      source: feed.source || 'RSS',
+      url: entry.url,
+      date,
+      summary: entry.summary,
+      tags: ['rss'],
+    }, { nowMs, id: itemId });
+    if (entry.url) existingUrls.add(normalizeUrl(entry.url));
+    existingKeys.add(key);
+    added++;
+  }
+  return { state: next, added, skipped };
 }
