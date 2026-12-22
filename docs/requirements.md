@@ -68,7 +68,7 @@
 | ID | Question | Impact | Status |
 |---|---|---|---|
 | Q-001 | ¿Qué fuentes/ingesta automática o integración con Sight se priorizan? | Medio | Open |
-| Q-002 | ¿Publicar en GitHub Pages con remoto nuevo? | Bajo | Resuelto: remoto `Dano913/noticias` y gh-pages |
+| Q-002 | ¿Publicar en GitHub Pages con remoto nuevo? | Bajo | Resuelto: publicado en https://dano913.github.io/noticias/ |
 
 ## 11. Change history
 | Version | Date | Change | Approved by |

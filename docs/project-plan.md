@@ -10,7 +10,7 @@
 - [x] Lógica pura, UI responsive, persistencia local y PWA offline.
 - [x] Sync Personal OS con pairing de un solo uso, AES-GCM y conflictos.
 - [x] Docs mínimas, gates (`test`, `lint`, `build`) y `pos project verify noticias` PASS.
-- [ ] Publicar en GitHub Pages (requiere crear remoto y aprobación de despliegue).
+- [x] Publicar en GitHub Pages: remoto `Dano913/noticias`, `main` y `gh-pages` publicados; URL https://dano913.github.io/noticias/ (Pages build OK, assets HTTP 200).
 - [x] Parser RSS/Atom (XML pegado/URL) con deduplicación y referencia `sightRef`.
 
 

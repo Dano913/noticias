@@ -33,4 +33,4 @@ El token y la frase viven solo en `sessionStorage` de esa pestaña.
 - Perfil: `~/personal-os-engineering/projects/noticias.md`
 
 ## Estado
-- MVP implementado y verificado localmente (2026-12-22); publicación remota/GitHub Pages pendiente de remoto y aprobación.
+- MVP implementado, verificado y publicado en https://dano913.github.io/noticias/ (repo `Dano913/noticias`, ramas `main` y `gh-pages`, 2026-12-22).

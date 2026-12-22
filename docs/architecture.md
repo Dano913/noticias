@@ -19,7 +19,7 @@
 - **Datos**: `localStorage` (`noticias_app_v1`); modelo: items (id, title, source, url, date, summary, sightRef, tags, read, createdAt, updatedAt).
 - **Ingesta RSS/Atom**: `parseFeed` (parser XML puro RSS/Atom) e `importFeedItems` con deduplicación; UI permite URL (con limitación CORS) o pegar XML.
 - **Sync**: `POST /auth/pair` (código de un solo uso) → token de dispositivo en `sessionStorage`; `GET/PUT /sync/noticias` con payload cifrado AES-GCM 256 + PBKDF2 (sobre `pos-sync` v1, `schemaVersion: 1`), `baseVersion` y merge determinista.
-- **Despliegue**: build estático en `dist/`; publicación en GitHub Pages/remoto pendiente de crear remoto y aprobación.
+- **Despliegue**: build estático en `dist/`; publicado en GitHub Pages `https://dano913.github.io/noticias/` desde rama `gh-pages` (`scripts/publicar.sh`); repo `Dano913/noticias`.
 
 ## 3. Data and security
 - Estado local normalizado (`normalizeState`) y guardado en `localStorage`; export/backup vía sync cifrado.
