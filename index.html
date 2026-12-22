@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="description" content="Noticias y acontecimientos macroeconómicos para Personal OS" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Noticias — Personal OS</title>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>📰 Noticias</h1>
+        <p class="sub">Bandeja personal de noticias y acontecimientos macroeconómicos · relación con Sight</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <div id="stats" class="stats"></div>
+      <h2>Nueva noticia</h2>
+      <form id="newsForm" class="row" autocomplete="off">
+        <div class="field" style="flex:2;min-width:220px">
+          <label for="title">Título *</label>
+          <input id="title" required maxlength="220" placeholder="Titular o acontecimiento" />
+        </div>
+        <div class="field">
+          <label for="source">Fuente</label>
+          <input id="source" maxlength="120" placeholder="Reuters, BCE, BLS…" />
+        </div>
+        <div class="field">
+          <label for="date">Fecha</label>
+          <input id="date" type="date" />
+        </div>
+        <div class="field">
+          <label for="url">Enlace</label>
+          <input id="url" maxlength="2000" placeholder="https://…" />
+        </div>
+        <div class="field">
+          <label for="tags">Etiquetas</label>
+          <input id="tags" maxlength="200" placeholder="macro, tipos, eeuu" />
+        </div>
+        <div class="field" style="flex-basis:100%">
+          <label for="summary">Resumen / nota</label>
+          <textarea id="summary" maxlength="2000" placeholder="Clave para tu análisis macro…"></textarea>
+        </div>
+        <div class="field" style="flex-basis:100%">
+          <button type="submit" class="primary">Añadir noticia</button>
+          <span id="formError" class="error" role="alert"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Bandeja</h2>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field" style="flex:2;min-width:200px">
+          <label for="search">Buscar</label>
+          <input id="search" placeholder="Título, fuente, resumen, etiqueta…" />
+        </div>
+        <div class="field">
+          <label for="tagFilter">Etiqueta</label>
+          <select id="tagFilter"><option value="ALL">Todas</option></select>
+        </div>
+        <div class="field">
+          <label for="sort">Orden</label>
+          <select id="sort">
+            <option value="date_desc">Más recientes</option>
+            <option value="date_asc">Más antiguas</option>
+            <option value="title_asc">Título A-Z</option>
+          </select>
+        </div>
+        <label class="field" style="justify-content:flex-end;flex-direction:row;align-items:center;gap:8px;flex:0 0 auto;min-width:0">
+          <input id="unreadOnly" type="checkbox" />
+          <span style="font-size:.8rem;color:#cbd5e1">Solo no leídas</span>
+        </label>
+      </div>
+      <p id="emptyMsg" class="muted hidden">No hay noticias que coincidan.</p>
+      <ul id="newsList" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Sincronización Personal OS</h2>
+      <p class="muted">
+        Empareja este dispositivo con un código de un solo uso generado en el PC
+        (<code>pos sync pair --device "..." --scope noticias</code>) y usa la misma frase de cifrado
+        que en el resto de apps. Token y frase viven solo en esta pestaña (sessionStorage).
+      </p>
+      <div class="field" style="margin-top:10px">
+        <label for="syncPassphrase">Frase de cifrado compartida</label>
+        <input id="syncPassphrase" type="password" placeholder="Frase de cifrado del sync" />
+      </div>
+      <div class="sync-grid">
+        <div class="field">
+          <label for="pairCode">Código de emparejamiento</label>
+          <input id="pairCode" type="password" placeholder="XXXX-XXXX-XXXX" />
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <div class="actions">
+            <button id="pairBtn" type="button">Emparejar</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button id="syncBtn" type="button" class="primary">Sincronizar ahora</button>
+      </div>
+      <p id="syncStatus" class="ok" role="status"></p>
+    </section>
+  </div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

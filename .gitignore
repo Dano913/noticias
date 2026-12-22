@@ -1,0 +1,40 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets and environment files
+.env
+.env.*
+*.local
+*.pem
+*.key
+*.crt
+
+# Dependency directories
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build and artifact output
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+
+# Generated operational reports (AUTO-001)
+automation/reports/
+
+# Preserve placeholder files in otherwise-empty directories
+!.gitkeep
