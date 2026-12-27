@@ -1,6 +1,6 @@
 *,*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0}
-:root{color-scheme:dark;--bg:#0b1120;--panel:#111827;--panel-2:#0f172a;--line:#1f2937;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--danger:#fb7185;--ok:#34d399}
-body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at top,#13213c,#0b1120 55%);color:var(--text);min-height:100vh;line-height:1.45}
+:root{color-scheme:dark;--bg:#05080c;--panel:#0a1017;--panel-2:#0f1721;--line:#172331;--text:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--danger:#fb7185;--ok:#34d399}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at top,#0a131f,#05080c 55%);color:var(--text);min-height:100vh;line-height:1.45}
 .wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
 h1{font-size:1.7rem;margin:0;letter-spacing:-.02em}h2{font-size:1.05rem;margin:0 0 10px}
