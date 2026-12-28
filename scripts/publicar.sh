@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+REMOTE_URL="$(git remote get-url origin)"
 npm run build
 touch dist/.nojekyll
 TMP_DIR="$(mktemp -d)"
@@ -10,5 +11,5 @@ cd "$TMP_DIR"
 git init -b gh-pages >/dev/null
 git add -A
 git commit -m "Deploy Noticias to GitHub Pages ($(date '+%Y-%m-%d %H:%M'))" >/dev/null
-git push --force "https://github.com/Dano913/noticias.git" gh-pages
+git push --force "$REMOTE_URL" gh-pages
 echo "OK: Noticias publicado en https://dano913.github.io/noticias/"
