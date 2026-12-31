@@ -26,6 +26,14 @@ button.ghost{background:transparent}button.danger{color:var(--danger);border-col
 .tag{background:rgba(56,189,248,.12);color:#7dd3fc;border-radius:999px;padding:1px 8px;font-size:.7rem}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .actions button{padding:4px 8px;font-size:.75rem;border-radius:8px}
+.item-edit-form{width:100%;min-width:0}
+.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.edit-grid .field-full{grid-column:1/-1}
+.edit-actions{margin-top:8px;align-items:center}
+.edit-actions .error{flex-basis:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(56,189,248,.8);outline-offset:2px}
+@media(max-width:640px){.edit-grid{grid-template-columns:1fr}.actions button{min-height:44px;padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .days{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
 .day{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#0b1120;font-size:.68rem;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted)}
 .day.done{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.55);color:#a7f3d0;font-weight:700}

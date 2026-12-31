@@ -2,9 +2,9 @@
 
 ## 1. Document information
 - Project: Noticias (`noticias`)
-- Version: 0.1
-- Date: 2026-12-22
-- Status: In Review (MVP)
+- Version: 0.2
+- Date: 2026-12-31
+- Status: Revisión de publicación
 - Prepared by: OpenCode (TASK-051, Personal OS Engineering)
 
 ## 2. Purpose and context
@@ -20,14 +20,13 @@
 - Persistencia local (`localStorage`), PWA offline y sync cifrado con pairing de un solo uso.
 ### Excluded / future
 - Multiusuario, SSO OIDC/MFA y backend propio (se usa el servicio central de Personal OS).
-- Publicación en GitHub Pages/remoto y despliegue productivo (pendiente de remoto + aprobación).
 - Integraciones automáticas con otras apps y funcionalidades fuera del MVP.
 
 ## 4. Functional requirements
 | ID | Requirement | Priority | Acceptance criteria | Status |
 |---|---|---|---|---|
 | FR-001 | Añadir noticia con título obligatorio, fuente, enlace, fecha, etiquetas y resumen | Must | Validación y creación en estado local | Implementado; test unitario |
-| FR-002 | Editar, marcar leída/no leída y borrar noticias | Must | Cambios reflejados en lista y estado | Implementado; tests unitarios |
+| FR-002 | Editar, marcar leída/no leída y borrar noticias | Must | Cambios reflejados en lista y estado | Implementado; edición manual y persistencia tras recarga verificadas el 2026-12-31 |
 | FR-003 | Buscar, filtrar por etiqueta/no leídas y ordenar | Must | Lista filtrada y ordenada | Implementado; tests unitarios |
 | FR-004 | Estadísticas de total, leídas, no leídas y etiquetas | Should | Pills actualizadas | Implementado; test unitario |
 | FR-005 | Persistencia local en localStorage y export vía sync | Must | Recarga conserva datos; sync sube estado | Implementado; test unitario/estático |
@@ -35,6 +34,8 @@
 | FR-007 | PWA offline instalable | Should | Manifest, service worker y precache | Implementado; test de assets/build |
 | FR-008 | Relación con Sight mediante referencia macro | Should | Campo `sightRef` visible en la noticia | Implementado; test unitario |
 | FR-009 | Importar noticias desde RSS 2.0 o Atom | Should | Parser RSS/Atom (XML pegado o URL) con deduplicación y tag `rss` | Implementado; tests unitarios |
+| FR-010 | Consultar un catálogo de feeds por ámbitos | Should | La PWA muestra feeds agrupados por economía, tecnología, política, ciencia y mundo; al importarlos aplica la etiqueta del ámbito | Implementado; verificación pendiente |
+| FR-011 | Generar un digest diario para Telegram | Should | Un job del host reúne 1–2 titulares recientes por ámbito y los entrega a Telegram a las 08:00 Europe/Madrid | Implementado; timer activo y entrega HTTP 200 verificada |
 
 ## 5. Non-functional requirements
 | ID | Category | Requirement | Verification method |
@@ -74,3 +75,4 @@
 | Version | Date | Change | Approved by |
 |---|---|---|---|
 | 0.1 | 2026-12-22 | MVP inicial (scaffold + implementación + gates) | Pendiente |
+| 0.2 | 2026-12-31 | Catálogo de feeds por ámbitos, edición de noticias y digest diario Telegram | Daniel |

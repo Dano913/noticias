@@ -298,7 +298,7 @@ export function importFeedItems(state, feed, opts = {}) {
       url: entry.url,
       date,
       summary: entry.summary,
-      tags: ['rss'],
+      tags: ['rss', ...(Array.isArray(opts.tags) ? opts.tags : [])],
     }, { nowMs, id: itemId });
     if (entry.url) existingUrls.add(normalizeUrl(entry.url));
     existingKeys.add(key);

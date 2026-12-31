@@ -1,5 +1,5 @@
-const CACHE_NAME = 'noticias-v1';
-const SHELL = ["./", "./index.html", "./styles.css", "./manifest.webmanifest", "./sw.js", "./src/app.js", "./src/logic.js", "./src/sync.js", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+const CACHE_NAME = 'noticias-v2';
+const SHELL = ["./", "./index.html", "./styles.css", "./manifest.webmanifest", "./sw.js", "./src/app.js", "./src/logic.js", "./src/sync.js", "./config/news-sources.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL)).catch(() => {}));
   self.skipWaiting();

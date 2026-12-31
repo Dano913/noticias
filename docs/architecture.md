@@ -2,9 +2,9 @@
 
 ## 1. Document information
 - Project: Noticias (`noticias`)
-- Version: 0.1
-- Date: 2026-12-22
-- Status: In Review (MVP)
+- Version: 0.2
+- Date: 2026-12-31
+- Status: Revisión de publicación
 - Author: OpenCode (TASK-051)
 
 ## 2. Overview
@@ -16,8 +16,10 @@
   - `src/app.js`: UI/DOM, persistencia en `localStorage`, eventos y sincronización manual.
   - `manifest.webmanifest`, `sw.js`, `icons/`: PWA instalable y caché offline.
   - `scripts/build.mjs`: validación de assets y copia reproducible a `dist/`.
-- **Datos**: `localStorage` (`noticias_app_v1`); modelo: items (id, title, source, url, date, summary, sightRef, tags, read, createdAt, updatedAt).
+- **Datos**: `localStorage` (`noticias_app_v1`); escrituras transaccionales desde UI (persistir antes de actualizar la vista) y avisos visibles ante errores de lectura/escritura; modelo: items (id, title, source, url, date, summary, sightRef, tags, read, createdAt, updatedAt).
+- **Edición**: formulario inline por noticia, respaldado por `updateItem`; si el guardado falla, el editor permanece abierto para reintentar.
 - **Ingesta RSS/Atom**: `parseFeed` (parser XML puro RSS/Atom) e `importFeedItems` con deduplicación; UI permite URL (con limitación CORS) o pegar XML.
+- **Catálogo y digest**: `config/news-sources.json` es la fuente compartida de feeds de la PWA y `scripts/daily_digest.py`. El job de Python (stdlib) obtiene RSS/Atom, filtra publicaciones de las últimas 48 horas, deduplica títulos/URLs y genera 1–2 titulares por ámbito. La unidad systemd vive en el repositorio Personal OS Engineering y `run_host_job.py` envía stdout a Telegram.
 - **Sync**: `POST /auth/pair` (código de un solo uso) → token de dispositivo en `sessionStorage`; `GET/PUT /sync/noticias` con payload cifrado AES-GCM 256 + PBKDF2 (sobre `pos-sync` v1, `schemaVersion: 1`), `baseVersion` y merge determinista.
 - **Despliegue**: build estático en `dist/`; publicado en GitHub Pages `https://dano913.github.io/noticias/` desde rama `gh-pages` (`scripts/publicar.sh`); repo `Dano913/noticias`.
 
@@ -26,7 +28,7 @@
 - Token de dispositivo y frase de cifrado solo en `sessionStorage` (se borran al cerrar la pestaña); nunca en `localStorage`.
 - Payloads cifrados en cliente; el servidor es opaco y valida scopes/versiones con auditoría.
 - Sin secretos en Git; sin dependencias de terceros en runtime.
-- Riesgos residuales: XSS en la página mientras la sesión está abierta; falta validación manual en navegador y despliegue remoto.
+- Riesgos residuales: XSS en la página mientras la sesión está abierta; falta validación manual en navegador; CORS puede impedir descargas de feeds desde la PWA. La entrega Telegram se verificó el 2026-12-31; la disponibilidad diaria depende del host y de la conectividad.
 
 ## 4. Quality attributes
 | Attribute | Approach | Verification |

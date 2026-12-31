@@ -7,6 +7,7 @@
 
 ## 2. Scope and risk
 - **Critical flows**: creación/edición/borrado de datos, filtros/rachas, merge de estados y sincronización cifrada.
+- **UI y persistencia**: cubrir edición inline, cancelación, validación y fallo de `localStorage`; el código local muestra un aviso y conserva el formulario cuando la escritura no funciona.
 - **Out of scope (actual)**: E2E con navegador real, sync real en CI (requiere Tailscale/servicio).
 
 ## 3. Test levels
@@ -15,6 +16,7 @@
 - **Lint**: `node --check` sobre `src/*.js`, `sw.js` y `scripts/build.mjs`.
 - **Build**: `node scripts/build.mjs` valida archivos/manifest/sw y copia a `dist/`.
 - **Evidencia 2026-12-22**: `npm test` → **18 passed**; `npm run lint` exit 0; `npm run build` OK; `./pos project verify noticias` PASS.
+- **Evidencia incremental 2026-12-31**: `npm test` → **18/18 passed**; `npm run lint` exit 0; `npm run build` OK. En navegador local se probó crear, abrir editor, cancelar sin persistir, guardar título/etiquetas y recargar; la edición sobrevivió a la recarga. Al simular `QuotaExceededError`, el registro persistido no cambió, el editor conservó el borrador y se anunció el fallo. También se comprobó que las otras filas se deshabilitan mientras se edita y que un repintado por filtro conserva el borrador. Se retiraron los datos de prueba y el service worker/cache local.
 
 ## 4. Quality gates
 Configurados en `.pos-quality.json` y ejecutables con `./pos project verify noticias`:
@@ -27,7 +29,7 @@ Configurados en `.pos-quality.json` y ejecutables con `./pos project verify noti
 
 ## 5. Execution
 ```bash
-cd ~/Documentos/GitHub/noticias
+cd ~/Proyectos/noticias
 npm test
 npm run lint
 npm run build

@@ -6,6 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const required = [
   'index.html', 'styles.css', 'manifest.webmanifest', 'sw.js',
   'src/app.js', 'src/logic.js', 'src/sync.js',
+  'config/news-sources.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
 ];
 const missing = required.filter((rel) => !existsSync(path.join(root, rel)));
@@ -19,13 +20,13 @@ if (!manifest.name || !Array.isArray(manifest.icons) || manifest.icons.length ==
   process.exit(1);
 }
 const sw = readFileSync(path.join(root, 'sw.js'), 'utf8');
-for (const rel of ['./index.html', './styles.css', './manifest.webmanifest', './sw.js', './src/app.js', './src/logic.js', './src/sync.js', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png']) {
+for (const rel of ['./index.html', './styles.css', './manifest.webmanifest', './sw.js', './src/app.js', './src/logic.js', './src/sync.js', './config/news-sources.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png']) {
   if (!sw.includes(rel)) { console.error(`sw.js no precachea ${rel}`); process.exit(1); }
 }
 const dist = path.join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
-for (const rel of ['index.html', 'styles.css', 'manifest.webmanifest', 'sw.js', 'src', 'icons']) {
+for (const rel of ['index.html', 'styles.css', 'manifest.webmanifest', 'sw.js', 'src', 'config', 'icons']) {
   cpSync(path.join(root, rel), path.join(dist, rel), { recursive: true });
 }
 let bytes = 0;

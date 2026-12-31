@@ -22,6 +22,7 @@
 
     <section class="card">
       <div id="stats" class="stats"></div>
+      <p id="storageStatus" class="ok" role="status" aria-live="polite"></p>
       <h2>Nueva noticia</h2>
       <form id="newsForm" class="row" autocomplete="off">
         <div class="field" style="flex:2;min-width:220px">
@@ -61,8 +62,12 @@
 
     <section class="card">
       <h2>Importar RSS / Atom</h2>
-      <p class="muted">Descarga un feed por URL (si el navegador/CORS lo permite) o pega su XML.</p>
+      <p class="muted">Elige un feed del catálogo o introduce una URL. La descarga directa depende de CORS; también puedes pegar el XML.</p>
       <div class="row" style="margin-top:8px">
+        <div class="field" style="flex:2;min-width:220px">
+          <label for="feedPreset">Catálogo por ámbito</label>
+          <select id="feedPreset"><option value="">Selecciona un feed…</option></select>
+        </div>
         <div class="field" style="flex:2;min-width:220px">
           <label for="feedUrl">URL del feed</label>
           <input id="feedUrl" placeholder="https://…/rss.xml" />

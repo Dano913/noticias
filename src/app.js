@@ -7,6 +7,7 @@ import {
   mergeStates,
   parseFeed,
   normalizeState,
+  updateItem,
   toggleRead,
   todayYMD,
 } from './logic.js';
@@ -22,25 +23,55 @@ import {
 const STORAGE_KEY = 'noticias_app_v1';
 const SYNC_APP = 'noticias';
 
+let storageReadBlocked = false;
 let state = loadState();
-const ui = { query: '', tag: 'ALL', sort: 'date_desc', unreadOnly: false };
+const ui = { query: '', tag: 'ALL', sort: 'date_desc', unreadOnly: false, editingId: null, editDraft: null };
+
+function setStorageStatus(message, kind = 'ok') {
+  const el = document.getElementById('storageStatus');
+  if (!el) return;
+  el.textContent = message;
+  el.className = kind === 'err' ? 'error' : 'ok';
+}
 
 function loadState() {
+  let raw;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return normalizeState(null);
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    storageReadBlocked = true;
+    setStorageStatus('No se pudieron leer las noticias locales. Se bloquean los guardados para proteger los datos existentes.', 'err');
+    return normalizeState(null);
+  }
+  if (!raw) return normalizeState(null);
+  try {
     return normalizeState(JSON.parse(raw));
   } catch {
+    storageReadBlocked = true;
+    setStorageStatus('Los datos locales no se pudieron leer. Se bloquean los guardados para no sobrescribirlos.', 'err');
     return normalizeState(null);
   }
 }
 
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // ignore quota
+function saveState(nextState) {
+  if (storageReadBlocked) {
+    setStorageStatus('No se guardaron los cambios porque no se pudieron leer los datos locales. Recarga la app después de revisar el almacenamiento.', 'err');
+    return false;
   }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    setStorageStatus('');
+    return true;
+  } catch {
+    setStorageStatus('No se pudieron guardar los cambios en este dispositivo. Libera espacio o revisa los permisos del navegador e inténtalo de nuevo.', 'err');
+    return false;
+  }
+}
+
+function commitState(nextState) {
+  if (!saveState(nextState)) return false;
+  state = nextState;
+  return true;
 }
 
 function setStatus(message, kind = 'ok') {
@@ -144,29 +175,139 @@ function renderList() {
 
     const actions = document.createElement('div');
     actions.className = 'actions';
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.textContent = 'Editar';
+    editBtn.setAttribute('aria-label', `Editar: ${item.title}`);
+    editBtn.addEventListener('click', () => {
+      if (ui.editingId && ui.editingId !== item.id) return;
+      ui.editingId = item.id;
+      ui.editDraft = null;
+      renderList();
+      document.querySelector('.item-edit-form input')?.focus();
+    });
     const readBtn = document.createElement('button');
     readBtn.type = 'button';
     readBtn.textContent = item.read ? 'No leída' : 'Leída';
+    readBtn.setAttribute('aria-label', `${item.read ? 'Marcar como no leída' : 'Marcar como leída'}: ${item.title}`);
     readBtn.addEventListener('click', () => {
-      state = toggleRead(state, item.id);
-      saveState();
-      render();
+      if (commitState(toggleRead(state, item.id))) render();
     });
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'danger';
     delBtn.textContent = 'Borrar';
+    delBtn.setAttribute('aria-label', `Borrar: ${item.title}`);
     delBtn.addEventListener('click', () => {
       if (!window.confirm('¿Borrar esta noticia?')) return;
-      state = deleteItem(state, item.id);
-      saveState();
-      render();
+      if (commitState(deleteItem(state, item.id))) render();
     });
-    actions.append(readBtn, delBtn);
+    if (ui.editingId && ui.editingId !== item.id) {
+      editBtn.disabled = true;
+      readBtn.disabled = true;
+      delBtn.disabled = true;
+    }
+    actions.append(editBtn, readBtn, delBtn);
+
+    if (ui.editingId === item.id) {
+      li.append(createEditForm(item));
+      list.append(li);
+      continue;
+    }
 
     li.append(main, actions);
     list.append(li);
   }
+}
+
+function createEditForm(item) {
+  const form = document.createElement('form');
+  form.className = 'item-edit-form';
+  form.autocomplete = 'off';
+  const grid = document.createElement('div');
+  grid.className = 'edit-grid';
+  const fields = {};
+  const values = ui.editDraft?.id === item.id ? ui.editDraft.values : {
+    title: item.title,
+    source: item.source,
+    date: item.date,
+    url: item.url,
+    tags: item.tags.join(', '),
+    sightRef: item.sightRef,
+    summary: item.summary,
+  };
+
+  function addField(name, labelText, value, options = {}) {
+    const label = document.createElement('label');
+    label.className = `field${options.full ? ' field-full' : ''}`;
+    label.append(document.createTextNode(labelText));
+    const control = document.createElement(options.multiline ? 'textarea' : 'input');
+    control.name = name;
+    if (!options.multiline) control.type = options.type || 'text';
+    if (options.maxLength) control.maxLength = options.maxLength;
+    if (options.required) control.required = true;
+    control.value = value || '';
+    label.append(control);
+    grid.append(label);
+    fields[name] = control;
+  }
+
+  addField('title', 'Título *', values.title, { required: true, maxLength: 220 });
+  addField('source', 'Fuente', values.source, { maxLength: 120 });
+  addField('date', 'Fecha', values.date, { type: 'date' });
+  addField('url', 'Enlace', values.url, { maxLength: 2000 });
+  addField('tags', 'Etiquetas', values.tags, { maxLength: 200 });
+  addField('sightRef', 'Referencia Sight', values.sightRef, { maxLength: 80 });
+  addField('summary', 'Resumen / nota', values.summary, { multiline: true, maxLength: 2000, full: true });
+
+  form.addEventListener('input', () => {
+    ui.editDraft = {
+      id: item.id,
+      values: Object.fromEntries(Object.entries(fields).map(([name, control]) => [name, control.value])),
+    };
+  });
+
+  const actions = document.createElement('div');
+  actions.className = 'actions edit-actions';
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'submit';
+  saveBtn.className = 'primary';
+  saveBtn.textContent = 'Guardar cambios';
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.textContent = 'Cancelar';
+  cancelBtn.addEventListener('click', () => {
+    ui.editingId = null;
+    ui.editDraft = null;
+    renderList();
+  });
+  const errorEl = document.createElement('span');
+  errorEl.className = 'error';
+  errorEl.setAttribute('role', 'alert');
+  actions.append(saveBtn, cancelBtn, errorEl);
+  form.append(grid, actions);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    errorEl.textContent = '';
+    try {
+      const nextState = updateItem(state, item.id, {
+        title: fields.title.value,
+        source: fields.source.value,
+        date: fields.date.value,
+        url: fields.url.value,
+        tags: fields.tags.value,
+        sightRef: fields.sightRef.value,
+        summary: fields.summary.value,
+      });
+      if (!commitState(nextState)) return;
+      ui.editingId = null;
+      ui.editDraft = null;
+      render();
+    } catch (err) {
+      errorEl.textContent = err instanceof Error ? err.message : 'No se pudieron guardar los cambios.';
+    }
+  });
+  return form;
 }
 
 function render() {
@@ -183,7 +324,7 @@ function setupForm() {
     const errorEl = document.getElementById('formError');
     errorEl.textContent = '';
     try {
-      state = addItem(state, {
+      const nextState = addItem(state, {
         title: document.getElementById('title').value,
         source: document.getElementById('source').value,
         url: document.getElementById('url').value,
@@ -192,7 +333,7 @@ function setupForm() {
         sightRef: document.getElementById('sightRef').value,
         summary: document.getElementById('summary').value,
       });
-      saveState();
+      if (!commitState(nextState)) return;
       form.reset();
       dateInput.value = todayYMD();
       render();
@@ -221,13 +362,16 @@ function setupFilters() {
   });
 }
 
-function importXml(xmlText) {
+function importXml(xmlText, tags = []) {
   const statusEl = document.getElementById('feedStatus');
   try {
     const feed = parseFeed(xmlText);
-    const result = importFeedItems(state, feed);
-    state = result.state;
-    saveState();
+    const result = importFeedItems(state, feed, { tags });
+    if (!commitState(result.state)) {
+      statusEl.className = 'error';
+      statusEl.textContent = 'No se importaron noticias porque falló el guardado local. Puedes volver a intentarlo.';
+      return;
+    }
     render();
     statusEl.className = 'ok';
     statusEl.textContent = `Feed "${feed.source || 'RSS'}": ${result.added} nuevas, ${result.skipped} omitidas.`;
@@ -238,8 +382,39 @@ function importXml(xmlText) {
 }
 
 function setupFeedImport() {
+  const preset = document.getElementById('feedPreset');
+  let feedCatalog = [];
+  fetch('./config/news-sources.json')
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((catalog) => {
+      feedCatalog = Array.isArray(catalog.feeds) ? catalog.feeds : [];
+      const categories = new Map();
+      for (const feed of feedCatalog) {
+        if (!categories.has(feed.categoryLabel)) {
+          const group = document.createElement('optgroup');
+          group.label = feed.categoryLabel;
+          categories.set(feed.categoryLabel, group);
+          preset.append(group);
+        }
+        const option = document.createElement('option');
+        option.value = feed.id;
+        option.textContent = feed.source;
+        categories.get(feed.categoryLabel).append(option);
+      }
+    })
+    .catch(() => {
+      document.getElementById('feedStatus').textContent = 'No se pudo cargar el catálogo de feeds.';
+    });
+  preset.addEventListener('change', () => {
+    const selected = feedCatalog.find((feed) => feed.id === preset.value);
+    if (selected) document.getElementById('feedUrl').value = selected.url;
+  });
   document.getElementById('feedImportBtn').addEventListener('click', () => {
-    importXml(document.getElementById('feedXml').value);
+    const selected = feedCatalog.find((feed) => feed.id === preset.value);
+    importXml(document.getElementById('feedXml').value, selected ? [selected.category] : []);
   });
   document.getElementById('feedFetchBtn').addEventListener('click', async () => {
     const url = document.getElementById('feedUrl').value.trim();
@@ -254,7 +429,8 @@ function setupFeedImport() {
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      importXml(await res.text());
+      const selected = feedCatalog.find((feed) => feed.id === preset.value);
+      importXml(await res.text(), selected ? [selected.category] : []);
     } catch {
       statusEl.className = 'error';
       statusEl.textContent = 'No se pudo descargar (bloqueo CORS o red). Pega el XML abajo y pulsa "Importar XML pegado".';
@@ -319,8 +495,12 @@ function setupSync() {
       setStatus(pushed.error || 'No se pudo guardar en Personal OS.', 'err');
       return;
     }
-    state = merged;
-    saveState();
+    if (!commitState(merged)) {
+      state = merged;
+      render();
+      setStatus('Sincronizado con Personal OS, pero no se pudo guardar una copia local. Revisa el aviso de almacenamiento.', 'err');
+      return;
+    }
     render();
     setStatus(`Sincronizado con Personal OS (v${pushed.version ?? '?'}).`);
   });
