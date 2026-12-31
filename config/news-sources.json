@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "categories": [
+    { "id": "economia", "label": "Economía" },
+    { "id": "tecnologia", "label": "Tecnología" },
+    { "id": "politica", "label": "Política" },
+    { "id": "ciencia", "label": "Ciencia" },
+    { "id": "mundo", "label": "Mundo" }
+  ],
+  "feeds": [
+    {
+      "id": "elpais-economia",
+      "category": "economia",
+      "categoryLabel": "Economía",
+      "source": "EL PAÍS — Economía",
+      "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada"
+    },
+    {
+      "id": "bbc-business",
+      "category": "economia",
+      "categoryLabel": "Economía",
+      "source": "BBC — Business",
+      "url": "https://feeds.bbci.co.uk/news/business/rss.xml"
+    },
+    {
+      "id": "elpais-tecnologia",
+      "category": "tecnologia",
+      "categoryLabel": "Tecnología",
+      "source": "EL PAÍS — Tecnología",
+      "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada"
+    },
+    {
+      "id": "bbc-technology",
+      "category": "tecnologia",
+      "categoryLabel": "Tecnología",
+      "source": "BBC — Technology",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+    },
+    {
+      "id": "bbc-politics",
+      "category": "politica",
+      "categoryLabel": "Política",
+      "source": "BBC — Politics",
+      "url": "https://feeds.bbci.co.uk/news/politics/rss.xml"
+    },
+    {
+      "id": "elpais-espana",
+      "category": "politica",
+      "categoryLabel": "Política",
+      "source": "EL PAÍS — España",
+      "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada"
+    },
+    {
+      "id": "elpais-ciencia",
+      "category": "ciencia",
+      "categoryLabel": "Ciencia",
+      "source": "EL PAÍS — Ciencia",
+      "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/ciencia/portada"
+    },
+    {
+      "id": "bbc-science",
+      "category": "ciencia",
+      "categoryLabel": "Ciencia",
+      "source": "BBC — Science & Environment",
+      "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+    },
+    {
+      "id": "elpais-internacional",
+      "category": "mundo",
+      "categoryLabel": "Mundo",
+      "source": "EL PAÍS — Internacional",
+      "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"
+    },
+    {
+      "id": "bbc-world",
+      "category": "mundo",
+      "categoryLabel": "Mundo",
+      "source": "BBC — World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+    }
+  ]
+}
